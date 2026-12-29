@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFF8F0">
+<meta name="description" content="A classroom debate league: draws, timer, leaderboards and awards. Be bold. Be kind.">
+<title>Lido's Debate Arena</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Debate Arena">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app"><p class="boot">Opening the arena…</p></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file-xlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden aria-label="Choose results workbook">
+<input type="file" id="file-json" accept=".json,application/json" hidden aria-label="Choose backup file">
+<noscript>Lido's Debate Arena needs JavaScript.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

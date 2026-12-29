@@ -1,0 +1,21 @@
+# Private: student data, workbooks, backups and lecturer documents never go to GitHub
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.numbers
+*.docx
+*.doc
+*.pdf
+~$*
+backups/
+exports/
+private/
+*BACKUP*.json
+*backup*.json
+
+# Local tooling
+.claude/
+node_modules/
+.DS_Store
+.env*

@@ -1,0 +1,8 @@
+{
+  "name": "lidos-debate-arena",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lido's Debate Arena: a classroom debate league tool. Be bold. Be kind.",
+  "scripts": { "test": "node --test tests/*.test.mjs" }
+}
