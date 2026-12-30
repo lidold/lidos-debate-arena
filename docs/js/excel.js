@@ -60,7 +60,8 @@ function addSheet(wb, title, tableName, cols, rows, { freeze = 1, wrap = [], loc
   }));
   return ws;
 }
-const validate = (ws, column, last, rule) => { for (let r = 2; r <= last; r++) ws.getCell(`${column}${r}`).dataValidation = { allowBlank: true, showErrorMessage: true, ...rule }; };
+// One rule per range. Set cell by cell, ExcelJS writes overlapping ranges, which Excel may offer to repair.
+const validate = (ws, column, last, rule) => ws.dataValidations.add(`${column}2:${column}${last}`, { allowBlank: true, showErrorMessage: true, ...rule });
 const listRule = (formula, what, errorStyle = 'stop') => ({ type: 'list', formulae: [formula], errorStyle, errorTitle: what, error: `Please choose ${what} from the list.` });
 const numRule = (type, min, max, what) => ({ type, operator: 'between', formulae: [min, max], errorStyle: 'stop', errorTitle: what, error: `${what} must be ${type === 'whole' ? 'a whole number' : 'a number'} from ${min} to ${max}. Leave it blank if it is not scored yet.` });
 
@@ -87,6 +88,7 @@ const GUIDE = [
   'Audience votes: enter the count for both groups in the match. The share is worked out for you.',
   'Rank Override: gives a group a fixed place. In a tied match, the lower number wins.',
   'Group Results is protected without a password: Review > Unprotect Sheet.',
+  'VN means Round 1 and EN means Round 2. "Evidence & FMA Application" is the Evidence and analytics application criterion, for every subject.',
 ];
 
 /**
@@ -229,7 +231,7 @@ function num(v, { min = 0, max = Infinity, whole = false, label }) {
   return { value: n };
 }
 const text = (v) => (v === null || typeof v === 'object' ? '' : String(v));
-const parseLeague = (v) => { const t = text(v).toLowerCase(); return /^(vn|vietnamese( league)?)$/.test(t) ? 'VN' : /^(en|english( league)?)$/.test(t) ? 'EN' : null; };
+const parseLeague = (v) => { const t = text(v).toLowerCase(); return /^(vn|vietnamese( league)?|round 1)$/.test(t) ? 'VN' : /^(en|english( league)?|round 2)$/.test(t) ? 'EN' : null; };
 const same = (a, b) => (a ?? null) === (b ?? null) || (a === '' && b == null) || (b === '' && a == null);
 
 /**
@@ -278,8 +280,8 @@ export function planImport(state, parsed, { exact = false } = {}) {
         if (lost) warn('Classes', r.row, `${code}: fewer groups hides existing results of the removed groups. They come back if you raise the number again.`);
         cls.groupCount = v;
       });
-      set('Vietnamese League session', cls.sessions.VN, sv.value, (v) => { cls.sessions.VN = v; });
-      set('English League session', cls.sessions.EN, se.value, (v) => { cls.sessions.EN = v; });
+      set('Round 1 session', cls.sessions.VN, sv.value, (v) => { cls.sessions.VN = v; });
+      set('Round 2 session', cls.sessions.EN, se.value, (v) => { cls.sessions.EN = v; });
       set('Status', cls.status, status, (v) => { cls.status = v; });
     }
     ensureSubject(next, cls.subject);

@@ -5,7 +5,6 @@ import { activeGroups, recordOf, hasData, toneOf, TONES, MAX_GROUPS } from '../s
 import { STAGES, clock, remaining, isRunning } from '../timer.js';
 
 export const triOf = (s, id = s.currentTrimesterId) => s.trimesters.find((t) => t.id === id);
-export const evidenceLabel = (c, cls) => (c.key === 'evidence' && cls.subject ? `Evidence & ${cls.subject} application` : c.label);
 export const drawn = (cls, L) => activeGroups(cls).some((g) => isNum(recordOf(cls, L, g.id).match));
 export const matchTotal = (cls) => Math.floor(cls.groupCount / 2);
 export const leagueLabel = (s, cls, L) => s.settings.leagues[L].name + (cls.sessions[L] ? `, Session ${cls.sessions[L]}` : '');
@@ -80,14 +79,14 @@ export function drawCards(cls, L) {
       <div class="versus">${m.groups.map((id) => side(byGroup[id]))}</div></article>`)}</div>
     ${out.length ? html`<p class="muted">Not in a match: ${out.map((g) => g.name).join(', ')}.</p>` : ''}`;
 }
-/** Why the English draw cannot run yet, or null when it can. */
+/** Why the Round 2 draw cannot run yet, or null when it can. */
 export function drawBlock(cls, L) {
   if (activeGroups(cls).some((g) => hasData(recordOf(cls, L, g.id)))) return 'Scores are already entered, so the draw is locked. Change it by hand if you need to.';
   if (L === 'VN') return null;
   const b = leaderboard(activeGroups(cls), cls.results.VN);
-  if (!b.complete) return 'The pairings follow the first league ranking. Score every group there first.';
+  if (!b.complete) return 'The pairings follow the first round ranking. Score every group there first.';
   if (b.problems.length) return b.problems[0];
-  if (b.hasTies) return 'Two or more groups are tied in the first league. Set rank overrides there to settle the order.';
+  if (b.hasTies) return 'Two or more groups are tied in the first round. Set rank overrides there to settle the order.';
   return null;
 }
 
@@ -96,7 +95,7 @@ function scoreCard(s, cls, L, title, ids, calc) {
   return html`<article class="score-card"><h4>${title}</h4><div class="score-cols">${ids.map((id) => {
     const g = calc.byGroup[id];
     return html`<fieldset class="${g.position === 'For' ? 'for' : g.position === 'Against' ? 'against' : ''}"><legend>${g.name}${g.position ? html` <small>${g.position}</small>` : ''}</legend>
-      ${RUBRIC.map((c) => f(g, c.key, `${evidenceLabel(c, cls)} /${c.max}`))}
+      ${RUBRIC.map((c) => f(g, c.key, `${c.label} /${c.max}`))}
       <div class="penalty">${f(g, 'penalty', 'Penalty points')}<button class="btn small" data-act="tech-penalty" data-g="${g.id}">Technology: 10</button></div>
       ${f(g, 'votes', 'Audience votes')}
       ${f(g, 'override', 'Rank override (optional)')}
@@ -137,7 +136,7 @@ function leagueTab(s, cls, L, ui) {
     <div class="arena-cols"><div>${timerBlock(s, cls, L)}</div><div>${timerButtons(cls, L)}${stageStrip(cls, L)}
       <div class="motion-admin"><h3>Motion for ${matchName(L, t.match, total)}</h3>
         ${bank.length ? html`<label><span>From the Motion Bank</span><select data-change="motion-pick">${option('', 'Choose a motion', mo?.motionId)}${bank.map((m) => option(motionKey(m), [m.id, m.level].filter(Boolean).join(', '), mo?.motionId))}</select></label>
-          <button class="btn small" data-act="motion-random">Pick at random</button>` : html`<p class="muted">Your Motion Bank has no motions for this class and league. Add them in the workbook, or type one here.</p>`}
+          <button class="btn small" data-act="motion-random">Pick at random</button>` : html`<p class="muted">Your Motion Bank has no motions for this class and round. Add them in the workbook, or type one here.</p>`}
         <button class="btn small" data-act="motion-type">Type a motion</button>
         ${mo?.text ? html`<button class="btn small" data-act="motion-peek">${ui.peek ? 'Hide wording' : 'Show me the wording'}</button>
           <button class="btn small" data-act="motion-reveal">${mo.revealed ? 'Hide from students' : 'Reveal to students'}</button>
@@ -197,7 +196,7 @@ export function classView(s, cls, tab, ui) {
 export function settings(s, snapshots) {
   const S = s.settings;
   return html`${topbar(s)}<main class="page"><p><a href="#/">All classes</a></p><h1>Settings</h1>
-    <section class="panel"><h2>Leagues</h2><div class="form">${LEAGUES.map((L, i) => html`
+    <section class="panel"><h2>Rounds</h2><div class="form">${LEAGUES.map((L, i) => html`
       <label><span>Round ${i + 1} name</span><input data-set="name${L}" value="${S.leagues[L].name}" autocomplete="off"></label>
       <label><span>Round ${i + 1} session for new classes</span><input data-set="session${L}" value="${S.leagues[L].session ?? ''}" inputmode="numeric"></label>`)}
       <label><span>Groups in a new class</span><select data-set="defaultGroups">${Array.from({ length: MAX_GROUPS - 1 }, (_, i) => option(i + 2, i + 2, S.defaultGroups))}</select></label></div></section>

@@ -26,7 +26,7 @@ function arena(s, cls, L) {
 
 function draw(cls, L, ui) {
   if (ui.shuffling) return html`<div class="shuffle" aria-live="polite">${cupcake('big spin')}<p>Drawing…</p></div>`;
-  // English pairs expose the first league ranking, so they wait until that is revealed.
+  // Round 2 pairs expose the Round 1 ranking, so they wait until that is revealed.
   if (L === 'EN' && !cls.reveal.VN) return html`<div class="wait">${cupcake('big')}<h2>The draw opens soon</h2></div>`;
   if (drawn(cls, L)) return html`<div class="reveal-in">${drawCards(cls, L)}</div>`;
   // The reason a draw is blocked can hint at rankings, so students only see a neutral line.
@@ -58,10 +58,9 @@ export function present(s, cls, L, screen, ui) {
     <footer class="show-foot">Be bold. Be kind.</footer></main>`;
 }
 
-export function rulesBody(cls, L) {
-  const fill = (t) => rich(t.replaceAll('{subject}', cls.subject || 'subject'));
+export function rulesBody(L) {
   return html`<div class="rules">${RULES.map((r) => html`<section><h3>${r.title}</h3>
-    ${r.table ? html`<table>${r.table.map((row) => html`<tr>${row.map((c) => html`<td>${fill(c)}</td>`)}</tr>`)}</table>` : ''}
-    ${r.list || r.byLeague ? html`<ul>${(r.list ?? r.byLeague[L]).map((x) => html`<li>${fill(x)}</li>`)}</ul>` : ''}
+    ${r.table ? html`<table>${r.table.map((row) => html`<tr>${row.map((c) => html`<td>${rich(c)}</td>`)}</tr>`)}</table>` : ''}
+    ${r.list || r.byLeague ? html`<ul>${(r.list ?? r.byLeague[L]).map((x) => html`<li>${rich(x)}</li>`)}</ul>` : ''}
     ${r.note ? html`<p class="note">${r.note}</p>` : ''}</section>`)}</div>`;
 }

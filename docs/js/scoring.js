@@ -2,7 +2,7 @@
 
 export const RUBRIC = [
   { key: 'analysis', label: 'Analytical reasoning', max: 30 },
-  { key: 'evidence', label: 'Evidence & application', max: 25 },
+  { key: 'evidence', label: 'Evidence & analytics application', max: 25 },
   { key: 'rebuttal', label: 'Rebuttal & cross-examination', max: 25 },
   { key: 'structure', label: 'Argument structure', max: 10 },
   { key: 'delivery', label: 'Delivery & professionalism', max: 10 },
@@ -10,6 +10,7 @@ export const RUBRIC = [
 // The brief: 85% lecturer score, 15% audience vote share, both on a 0-100 scale.
 export const WEIGHTS = { lecturer: 0.85, audience: 0.15 };
 export const TECH_PENALTY = 10;
+// Codes used in the workbook and saved data. VN is Round 1, EN is Round 2.
 export const LEAGUES = ['VN', 'EN'];
 
 export const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -133,7 +134,7 @@ export function leaderboard(groups, records = {}) {
   };
 }
 
-/** English standings follow the bracket: Grand Final places first, then each lower match. */
+/** Round 2 standings follow the bracket: Grand Final places first, then each lower match. */
 export function bracketStandings(groups, records = {}) {
   const { byGroup, matches } = computeLeague(groups, records);
   const rows = [];
@@ -159,7 +160,7 @@ export function matchName(league, number, total) {
 
 export const AWARDS = [
   { key: 'champions', name: 'Debate Champions', kind: 'group', blurb: 'Winner of the Grand Final.' },
-  { key: 'comeback', name: 'Comeback Team', kind: 'group', blurb: 'Largest improvement in lecturer scores between leagues.' },
+  { key: 'comeback', name: 'Comeback Team', kind: 'group', blurb: 'Largest improvement in lecturer scores between rounds.' },
   { key: 'analytical', name: 'Best Analytical Mind', kind: 'student', blurb: 'Strongest analytical reasoning.' },
   { key: 'challenger', name: 'Best Challenger', kind: 'student', blurb: 'Most effective cross-examination.' },
   { key: 'people', name: "People's Choice", kind: 'group', blurb: 'Audience favourite, based on voting.' },
@@ -189,9 +190,9 @@ export function suggestTeamAwards(groups, results) {
 
   // A partial comparison could name the wrong team, so wait for every group.
   const diffs = groups.map((g) => ({ id: g.id, a: vn.byGroup[g.id].lecturer, b: en.byGroup[g.id].lecturer }));
-  if (diffs.some((d) => d.a === null || d.b === null)) out.comeback = { groups: [], detail: 'Waiting for lecturer scores in both leagues.' };
+  if (diffs.some((d) => d.a === null || d.b === null)) out.comeback = { groups: [], detail: 'Waiting for lecturer scores in both rounds.' };
   else out.comeback = pick(diffs.map((d) => ({ id: d.id, value: round2(d.b - d.a) })).filter((d) => d.value > 0),
-    'No group improved between leagues.', (t, v) => `${names(t)} improved by ${v} points.`);
+    'No group improved between rounds.', (t, v) => `${names(t)} improved by ${v} points.`);
 
   const shares = groups.map((g) => {
     const s = [vn.byGroup[g.id].share, en.byGroup[g.id].share].filter(isNum);

@@ -121,13 +121,14 @@ async function importWorkbook(file) {
     const err = plan.issues.filter((i) => i.level === 'error'), warn = plan.issues.filter((i) => i.level === 'warning'), st = plan.stats;
     const line = (i) => `${i.where}${i.row ? ` row ${i.row}` : ''}: ${i.text}`;
     const over = plan.changes.filter((c) => c.from !== undefined && c.from !== null && c.from !== '');
-    const say = (c) => `${[c.code, c.league, c.group, c.field ? FIELD[c.field] : c.what].filter(Boolean).join(', ')}: ${c.from === '' || c.from == null ? 'empty' : c.from} to ${c.to === '' || c.to == null ? 'empty' : c.to}`;
+    const roundName = (c) => base.settings.leagues[c.league]?.name;
+    const say = (c) => `${[c.code, roundName(c), c.group, c.field ? FIELD[c.field] : c.what].filter(Boolean).join(', ')}: ${c.from === '' || c.from == null ? 'empty' : c.from} to ${c.to === '' || c.to == null ? 'empty' : c.to}`;
     return html`<p><strong>${file.name}</strong></p>
       ${parsed.isExport ? html`<p class="note warn">This is a temporary copy exported from the app, not ${MASTER_NAME}. Check that it is the version you want.</p>` : ''}
       ${parsed.fatal ? html`<p class="note warn">Nothing can be imported until this is fixed.</p>` : html`<ul class="stats"><li><b>${st.classesNew}</b> new classes</li><li><b>${st.results}</b> group results updated</li><li><b>${st.resultsSame}</b> already up to date</li><li><b>${st.awards}</b> awards updated</li><li><b>${st.motions}</b> motions</li></ul>`}
       ${err.length ? html`<h3>Skipped rows (${err.length})</h3>${list(err.map(line))}` : ''}${warn.length ? html`<h3>Please check (${warn.length})</h3>${list(warn.map(line))}` : ''}
       ${over.length ? html`<h3>App values this replaces (${over.length})</h3>${list(over.map(say))}` : ''}
-      ${plan.kept.length ? html`<h3>Kept in the app because the workbook cell is blank (${plan.kept.length})</h3>${list(plan.kept.map((k) => `${[k.code, k.league, k.group, FIELD[k.field]].filter(Boolean).join(', ')}: ${k.value}`))}` : ''}`;
+      ${plan.kept.length ? html`<h3>Kept in the app because the workbook cell is blank (${plan.kept.length})</h3>${list(plan.kept.map((k) => `${[k.code, roundName(k), k.group, FIELD[k.field]].filter(Boolean).join(', ')}: ${k.value}`))}` : ''}`;
   };
   const yes = await dialog({
     title: 'Check this import', wide: true, body: html`<div data-plan>${view()}</div>${parsed.fatal ? '' : html`<label class="check"><input type="checkbox" data-exact><span>Match the workbook exactly: blank cells clear values in the app</span></label>`}`,
@@ -202,7 +203,7 @@ const actions = {
   },
   present() { const { cls, L } = route(); document.documentElement.requestFullscreen?.().catch(() => {}); location.hash = `#/present/${cls.id}/${L}/arena`; },
   'present-exit'() { const { cls, L } = route(); if (document.fullscreenElement) document.exitFullscreen(); location.hash = `#/class/${cls.id}/${L}`; },
-  rules() { const { cls, L } = route(); dialog({ title: 'Debate rules', wide: true, body: rulesBody(cls, L) }); },
+  rules() { const { L } = route(); dialog({ title: 'Debate rules', wide: true, body: rulesBody(L) }); },
   draw: doDraw, 'draw-edit': editDraw,
   'timer-toggle'() { audio ??= new AudioContext(); audio.resume(); setTimer((t) => (T.isRunning(t) ? T.pause(t) : T.start(t))); },
   'timer-reset': () => setTimer(T.reset), 'stage-prev': () => setTimer((t) => T.goStage(t, t.stage - 1)), 'stage-next': () => setTimer((t) => T.goStage(t, t.stage + 1)),
@@ -217,7 +218,7 @@ const actions = {
   'motion-random'() {
     const { cls, L } = route(), used = Object.values(cls.motions[L]).map((m) => m.motionId);
     const pool = A.motionsFor(store.get(), cls, L).filter((m) => !used.includes(A.motionKey(m)));
-    if (!pool.length) return toast('Every motion in the bank is already used in this league.');
+    if (!pool.length) return toast('Every motion in the bank is already used in this round.');
     const m = pool[randomInt(pool.length)]; ui.peek = false;
     setMotion({ motionId: A.motionKey(m), text: wording(m, L), revealed: false });
   },

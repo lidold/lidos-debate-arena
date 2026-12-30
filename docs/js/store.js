@@ -3,7 +3,7 @@ import { LEAGUES, AWARDS, RUBRIC, emptyRecord, isNum } from './scoring.js';
 import { newTimer, STAGES } from './timer.js';
 
 export const APP_ID = 'lidos-debate-arena';
-export const SCHEMA = 1;
+export const SCHEMA = 2;
 export const MAX_GROUPS = 12;
 export const TONES = ['pink', 'mint', 'lavender', 'peach', 'sky', 'butter'];
 const KEY = `${APP_ID}/state`, UNDO = `${APP_ID}/undo`;
@@ -29,7 +29,7 @@ export function initialState() {
   return {
     schema: SCHEMA,
     settings: {
-      leagues: { VN: { name: 'Vietnamese League', session: 4 }, EN: { name: 'English League', session: 9 } },
+      leagues: { VN: { name: 'Round 1', session: 4 }, EN: { name: 'Round 2', session: 9 } },
       defaultGroups: 6,
       subjects: [{ code: 'FMA', tone: 'pink' }, { code: 'IBA', tone: 'mint' }, { code: 'MR', tone: 'lavender' }],
       warnSecs: 30, sound: true,
@@ -121,7 +121,9 @@ export function normalise(raw) {
   const s = obj(raw.settings);
   const settings = base.settings;
   for (const L of LEAGUES) {
-    const l = obj(obj(s.leagues)[L]);
+    const l = { ...obj(obj(s.leagues)[L]) };
+    // Schema 1 used the old brief's names. Names the lecturer typed are kept.
+    if (!(raw.schema >= 2) && l.name === { VN: 'Vietnamese League', EN: 'English League' }[L]) l.name = '';
     settings.leagues[L] = { name: str(l.name, 80) || settings.leagues[L].name, session: 'session' in l ? numOr(l.session) : settings.leagues[L].session };
   }
   settings.defaultGroups = Math.min(MAX_GROUPS, Math.max(2, Math.trunc(numOr(s.defaultGroups, 6))));

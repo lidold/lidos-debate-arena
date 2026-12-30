@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { ExcelJS, sample, memory, rec } from './helpers.mjs';
 import { buildWorkbook, readWorkbook, planImport } from '../docs/js/excel.js';
 import { createStore, initialState, makeClass, makeBackup, readBackup, resetClass, restoreHistory, createTrimester, normalise } from '../docs/js/store.js';
@@ -98,4 +102,18 @@ test('backup round trip, storage persistence and rejection of junk', () => {
 test('restoring malformed state cannot smuggle in out-of-range values', () => {
   const { s } = sample(); s.classes[0].results.VN.g1.analysis = 999; s.classes[0].timers.VN.stage = 77; s.settings.subjects = [{ code: 'A', tone: 'x" onload="' }];
   const n = normalise(s); assert.equal(n.classes[0].results.VN.g1.analysis, null); assert.equal(n.classes[0].timers.VN.stage, 9); assert.equal(n.settings.subjects[0].tone, 'butter');
+});
+test('old league names become Round 1 and Round 2, names typed by the lecturer stay', () => {
+  const s = initialState(); s.schema = 1; s.settings.leagues.VN.name = 'Vietnamese League'; s.settings.leagues.EN.name = 'My finals';
+  const n = normalise(s); assert.equal(n.settings.leagues.VN.name, 'Round 1'); assert.equal(n.settings.leagues.EN.name, 'My finals');
+  n.settings.leagues.VN.name = 'Vietnamese League'; assert.equal(normalise(n).settings.leagues.VN.name, 'Vietnamese League');
+});
+test('each column has one validation range, so no ranges overlap in the saved file', async () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'arena-')), 'x.xlsx');
+  fs.writeFileSync(file, Buffer.from(await build(sample().s).xlsx.writeBuffer()));
+  for (const n of [1, 2, 3, 4]) {
+    const xml = execFileSync('unzip', ['-p', file, `xl/worksheets/sheet${n}.xml`], { maxBuffer: 1e8 }).toString();
+    const cols = [...xml.matchAll(/<dataValidation [^>]*sqref="([A-Z]+)2:\1(\d+)"/g)].map((m) => m[1]);
+    assert.ok(cols.length > 0); assert.equal(cols.length, xml.match(/<dataValidation /g).length); assert.equal(new Set(cols).size, cols.length);
+  }
 });

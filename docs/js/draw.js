@@ -1,4 +1,4 @@
-// Random draws and English League pairing. Pure apart from the crypto random source.
+// Random draws and Round 2 pairing. Pure apart from the crypto random source.
 
 /** Unbiased integer in [0, n). */
 export function randomInt(n) {

@@ -1,5 +1,5 @@
 // Network first, so a new release shows at once; the saved copy keeps the arena open without Wi-Fi.
-const CACHE = 'lidos-debate-arena-v1';
+const CACHE = 'lidos-debate-arena-v2';
 const FILES = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'vendor/exceljs.min.js',
   ...['app', 'store', 'scoring', 'draw', 'timer', 'excel', 'rules', 'ui', 'views/admin', 'views/present'].map((f) => `js/${f}.js`)];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); });
