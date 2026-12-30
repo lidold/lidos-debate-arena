@@ -6,7 +6,9 @@ import { drawRandom, drawRanked, randomInt } from './draw.js';
 import * as T from './timer.js';
 import { buildWorkbook, readWorkbook, planImport, MASTER_NAME } from './excel.js';
 import * as A from './views/admin.js';
-import { present, rulesBody } from './views/present.js';
+import { present } from './views/present.js';
+import { rulesBody } from './rules.js';
+import { shareData, encodeShare } from './share.js';
 
 const store = St.createStore(localStorage, () => dialog({ title: 'This device could not save', body: 'The browser storage is full or blocked. Export a complete backup now so you do not lose this session.' }));
 const app = $('#app');
@@ -190,6 +192,20 @@ const askText = (title, label, value = '', extra = '', ok = 'Save') => dialog({
 const setMotion = (m) => { const { L } = route(); edit((c) => { c.motions[L][c.timers[L].match] = m; }, { dirty: false }); };
 const wording = (m, L) => (L === 'VN' ? m.vi || m.en : m.en || m.vi);
 
+/* ---------- links for students ---------- */
+const studentUrl = () => new URL('student.html', location.href).href;
+function linkBox(title, body, url) {
+  return dialog({
+    title, body: html`${body}<label><span>Link</span><input data-link value="${url}" readonly></label>
+      <div class="actions"><button class="btn primary" data-copy>Copy link</button>${navigator.maxTouchPoints > 1 && navigator.share ? html`<button class="btn" data-send>Share</button>` : ''}<a class="btn" href="${url}" target="_blank" rel="noopener">See it as a student</a></div><p class="note" data-done hidden></p>`,
+    onOpen(d) {
+      const done = (t) => { const p = $('[data-done]', d); p.textContent = t; p.hidden = false; }, input = $('[data-link]', d);
+      $('[data-copy]', d).onclick = async () => { try { await navigator.clipboard.writeText(url); done('Link copied.'); } catch { input.focus(); input.select(); done('The link is selected. Copy it from here.'); } };
+      const send = $('[data-send]', d); if (send) send.onclick = () => navigator.share({ title: "Lido's Debate Arena", url }).catch(() => {});
+    },
+  });
+}
+
 /* ---------- actions ---------- */
 const actions = {
   upload: () => $('#file-xlsx').click(), restore: () => $('#file-json').click(), backup,
@@ -203,6 +219,15 @@ const actions = {
   },
   present() { const { cls, L } = route(); document.documentElement.requestFullscreen?.().catch(() => {}); location.hash = `#/present/${cls.id}/${L}/arena`; },
   'present-exit'() { const { cls, L } = route(); if (document.fullscreenElement) document.exitFullscreen(); location.hash = `#/class/${cls.id}/${L}`; },
+  'student-link': () => linkBox('Student page', html`<p>Rules, roles, scoring and awards. It has no lecturer tools and no class data, so you can share it at any time.</p>`, studentUrl()),
+  'share-results'() {
+    const { cls } = route(), d = shareData(store.get(), cls);
+    if (!d) return toast('Reveal a leaderboard to students first.');
+    const has = [...d.rounds.map((r) => `${r.name}: places, scores and match results`), ...(d.awards.length ? [`Group awards: ${d.awards.map((a) => AWARDS.find((x) => x.key === a.key).name).join(', ')}`] : [])];
+    linkBox(`Share results for ${cls.code}`, html`<ul>${has.map((x) => html`<li>${x}</li>`)}</ul>
+      <p>The link shows group names, never student names, comments or motions. If you typed student names as group names, change those first.</p>
+      <p class="note warn">Anyone with the link can open it, and you cannot take it back. It is a snapshot: share a new link after later changes.</p>`, `${studentUrl()}#r=${encodeShare(d)}`);
+  },
   rules() { const { L } = route(); dialog({ title: 'Debate rules', wide: true, body: rulesBody(L) }); },
   draw: doDraw, 'draw-edit': editDraw,
   'timer-toggle'() { audio ??= new AudioContext(); audio.resume(); setTimer((t) => (T.isRunning(t) ? T.pause(t) : T.start(t))); },

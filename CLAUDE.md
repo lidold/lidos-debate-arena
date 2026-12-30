@@ -8,7 +8,8 @@ Reusable classroom debate league: draws, timer, projection, leaderboards, awards
 - `js/draw.js`, `js/timer.js`: random draws, English pairing, 10 timed stages. Pure.
 - `js/store.js`: state shape, validation (`normalise`), localStorage, undo copies, backup, trimesters, reset with history. No DOM.
 - `js/excel.js`: `buildWorkbook` makes both the master and the exports, so their structure cannot drift. `readWorkbook` then `planImport` (pure; returns the next state plus a change report).
-- `js/views/admin.js`, `js/views/present.js`: HTML for lecturer and student screens. `js/app.js`: routing, events, files. `js/rules.js`: student rules text.
+- `js/views/admin.js`, `js/views/present.js`: HTML for lecturer and student screens. `js/app.js`: routing, events, files. `js/rules.js`: student rules text and its HTML.
+- `student.html` + `js/student.js`: public student page (rules, plus results from a link). It must never import `store.js`, `app.js` or `views/`. `js/share.js` packs revealed results into the part of the address after `#r=`: an allow-list of fields, no student names, comments, votes or motions. Bump its `VERSION` if the packed shape changes.
 - `vendor/exceljs.min.js` 4.4.0 (MIT), loaded only when needed. `sw.js`: network-first offline copy; add new files to its list.
 
 ## Data
@@ -33,7 +34,7 @@ State: `settings`, `trimesters[]`, `classes[]`, `motions[]`, `meta`. Classes and
 
 ## Rules for changes
 - The repository is public. Never commit workbooks, Word files, backups, student names or motion wording. Tests use invented data.
-- Presentation screens must not output unrevealed scores, winners, motions or lecturer notes, not even hidden in the HTML.
+- Presentation screens must not output unrevealed scores, winners, motions or lecturer notes, not even hidden in the HTML. The same goes for results links.
 - Use the `html` tag for all markup (it escapes). The CSP blocks inline styles and scripts.
 - Do not claim devices sync. Data is per browser.
 

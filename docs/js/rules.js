@@ -1,4 +1,19 @@
 // Student-facing rules, condensed from the official student brief (30 December 2026).
+import { html, rich } from './ui.js';
+
+/** Extra background for the student page; the in-class rules window leaves it out. */
+export const GUIDE = [
+  { title: 'Two rounds, one competition', list: [
+    '**Round 1** is online. Match pairs and For/Against positions are drawn at random.',
+    '**Round 2** is face-to-face. Pairs follow the Round 1 ranking, and positions are drawn again.',
+    'Round 2 order: **Challenger Match** (5th v 6th), **Contender Match** (3rd v 4th), then the **Grand Final** (1st v 2nd).',
+    'Motions are revealed only at the start of each match. Both teams get the same 15 minutes to prepare.'] },
+  { title: 'Your team', list: [
+    'Four students speak: two pitching roles and two challenger roles. The others are strategists.',
+    '**Evidence Strategist** finds course concepts and credible evidence, and spots weaknesses.',
+    '**Case Strategist** organises the case, anticipates challenges and coordinates the team.',
+    'Strategists in Round 1 must take a speaking role in Round 2.'] },
+];
 export const RULES = [
   { title: 'Match format: 40 minutes', table: [
     ['Motion reveal & preparation', 'Both teams', '15 min'], ['1. Prime Minister (PM)', 'For', '3 min'], ['2. Leader of Opposition (LO)', 'Against', '3 min'],
@@ -23,3 +38,10 @@ export const RULES = [
     'Vote only on matches your group is not in.', 'Judge the reasoning, the challenges and overall persuasiveness.',
     'Note the strongest argument, one unsupported assumption, one follow-up question and one relevant course concept.'] },
 ];
+
+const bullets = (list) => html`<ul>${list.map((x) => html`<li>${rich(x)}</li>`)}</ul>`;
+/** L picks one round's preparation rules; null shows both rounds. */
+export const rulesBody = (L, rules = RULES) => html`<div class="rules">${rules.map((r) => html`<section><h3>${r.title}</h3>
+    ${r.table ? html`<table>${r.table.map((row) => html`<tr>${row.map((c) => html`<td>${rich(c)}</td>`)}</tr>`)}</table>` : ''}
+    ${r.list ? bullets(r.list) : ''}${r.byLeague ? (L ? bullets(r.byLeague[L]) : html`<h4>Round 1</h4>${bullets(r.byLeague.VN)}<h4>Round 2</h4>${bullets(r.byLeague.EN)}`) : ''}
+    ${r.note ? html`<p class="note">${r.note}</p>` : ''}</section>`)}</div>`;

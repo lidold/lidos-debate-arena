@@ -8,6 +8,10 @@ A classroom debate league tool for iPad and MacBook. **Be bold. Be kind.**
 3. Draw the matches, reveal the motion, run the timer. Space starts and pauses; the arrow keys change stage.
 4. Enter scores in the workbook and upload it, or type them in the app and use **Download Current Results**.
 
+## For students
+- Share the **student page** (`student.html`) at any time: rules, roles, scoring and awards, with no lecturer tools.
+- After you reveal a leaderboard, **Share results** makes a link for that class. It is a snapshot with group names only. Anyone with the link can open it, and it cannot be taken back.
+
 ## Keeping data safe
 - Everything stays in your browser. Devices do not update each other: move results with the workbook or a backup.
 - On iPad, use Share, then **Add to Home Screen**, and always open the arena from that icon. Import your workbook there.

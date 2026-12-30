@@ -1,9 +1,8 @@
 // Student-facing projection. Never outputs scores, winners or motions that are not revealed.
-import { html, rich, cupcake } from '../ui.js';
+import { html, cupcake } from '../ui.js';
 import { AWARDS, computeLeague, matchName } from '../scoring.js';
 import { activeGroups } from '../store.js';
 import { STAGES } from '../timer.js';
-import { RULES } from '../rules.js';
 import { board, drawCards, drawn, drawBlock, leagueLabel, matchTotal, stageStrip, timerBlock, timerButtons } from './admin.js';
 
 const SCREENS = [['arena', 'Arena'], ['draw', 'Draw'], ['results', 'Results'], ['awards', 'Awards']];
@@ -56,11 +55,4 @@ export function present(s, cls, L, screen, ui) {
       <div class="show-tools"><button class="btn" data-act="rules">View Rules</button><button class="btn quiet" data-act="present-exit">Exit</button></div></header>
     <section class="show-body">${screen === 'draw' ? draw(cls, L, ui) : screen === 'results' ? results(s, cls, L) : screen === 'awards' ? awards(cls, ui) : arena(s, cls, L)}</section>
     <footer class="show-foot">Be bold. Be kind.</footer></main>`;
-}
-
-export function rulesBody(L) {
-  return html`<div class="rules">${RULES.map((r) => html`<section><h3>${r.title}</h3>
-    ${r.table ? html`<table>${r.table.map((row) => html`<tr>${row.map((c) => html`<td>${rich(c)}</td>`)}</tr>`)}</table>` : ''}
-    ${r.list || r.byLeague ? html`<ul>${(r.list ?? r.byLeague[L]).map((x) => html`<li>${rich(x)}</li>`)}</ul>` : ''}
-    ${r.note ? html`<p class="note">${r.note}</p>` : ''}</section>`)}</div>`;
 }

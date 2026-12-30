@@ -3,6 +3,7 @@ import { html, when, plural, cupcake } from '../ui.js';
 import { RUBRIC, LEAGUES, AWARDS, computeLeague, leaderboard, bracketStandings, matchName, suggestTeamAwards, isNum } from '../scoring.js';
 import { activeGroups, recordOf, hasData, toneOf, TONES, MAX_GROUPS } from '../store.js';
 import { STAGES, clock, remaining, isRunning } from '../timer.js';
+import { shareData } from '../share.js';
 
 export const triOf = (s, id = s.currentTrimesterId) => s.trimesters.find((t) => t.id === id);
 export const drawn = (cls, L) => activeGroups(cls).some((g) => isNum(recordOf(cls, L, g.id).match));
@@ -49,6 +50,8 @@ export function home(s) {
         <div class="grid">${live.filter((c) => c.subject === sub).map(card)}</div></section>`)
       : html`<section class="empty">${cupcake('big')}<h2>Bring in your classes</h2><p>Upload Debate_League_Results.xlsx to load every class at once, or add one by hand.</p></section>`}
     <p><button class="btn" data-act="add-class">Add a class</button></p>
+    <section class="panel"><div class="panel-head"><h2>Student page</h2><div class="actions"><a class="btn" href="student.html" target="_blank" rel="noopener">Open student page</a><button class="btn" data-act="student-link">Get the link</button></div></div>
+      <p class="muted">Rules, roles, scoring and awards for students. To share results, open a class and reveal its leaderboard.</p></section>
     ${old.length ? html`<details class="archive"><summary>Archived classes (${old.length})</summary><div class="grid">${old.map(card)}</div></details>` : ''}
   </main>`;
 }
@@ -121,6 +124,8 @@ export function board(s, cls, L, student = false) {
 export function motionsFor(s, cls, L) { return s.motions.filter((m) => m.league === L && (!m.subject || m.subject === cls.subject)); }
 export const motionKey = (m) => `${m.subject}|${m.id}`;
 
+const shareButton = (s, cls) => (shareData(s, cls) ? html`<button class="btn" data-act="share-results">Share results</button>` : '');
+
 function leagueTab(s, cls, L, ui) {
   const isDrawn = drawn(cls, L), block = drawBlock(cls, L), calc = computeLeague(activeGroups(cls), cls.results[L]);
   const t = cls.timers[L], total = matchTotal(cls), mo = cls.motions[L][t.match], bank = motionsFor(s, cls, L);
@@ -146,14 +151,14 @@ function leagueTab(s, cls, L, ui) {
     ${calc.matches.map((m) => scoreCard(s, cls, L, matchName(L, m.number, total), m.groups, calc))}
     ${loose.length ? scoreCard(s, cls, L, isDrawn ? 'Not in a match' : 'All groups (not drawn yet)', loose, calc) : ''}</section>
   <section class="panel"><div class="panel-head"><h2>${L === 'VN' ? 'Leaderboard' : 'Final standings'}</h2>
-      <button class="btn" data-act="reveal-league">${cls.reveal[L] ? 'Hide from students' : 'Reveal to students'}</button></div>
-    <p class="muted">${cls.reveal[L] ? 'Students can see this in Presentation Mode.' : 'Hidden in Presentation Mode until you reveal it.'}</p>
+      <div class="actions">${cls.reveal[L] ? shareButton(s, cls) : ''}<button class="btn" data-act="reveal-league">${cls.reveal[L] ? 'Hide from students' : 'Reveal to students'}</button></div></div>
+    <p class="muted">${cls.reveal[L] ? 'Students can see this in Presentation Mode.' : 'Hidden in Presentation Mode until you reveal it. After that you can also share it as a link.'}</p>
     <div data-part="board">${board(s, cls, L)}</div></section>`;
 }
 
 function awardsTab(s, cls) {
   const sug = suggestTeamAwards(activeGroups(cls), cls.results);
-  return html`<section class="panel"><div class="panel-head"><h2>Awards and cupcakes</h2><button class="btn primary" data-act="reveal-awards">${cls.reveal.awards ? 'Close the ceremony' : 'Open the ceremony'}</button></div>
+  return html`<section class="panel"><div class="panel-head"><h2>Awards and cupcakes</h2><div class="actions">${shareButton(s, cls)}<button class="btn primary" data-act="reveal-awards">${cls.reveal.awards ? 'Close the ceremony' : 'Open the ceremony'}</button></div></div>
     <p class="muted">${cls.reveal.awards ? 'The ceremony is open in Presentation Mode. Tap each cupcake there to reveal its winner.' : 'Winners stay hidden in Presentation Mode until you open the ceremony. Only confirmed awards can be revealed.'}</p>
     <div class="award-list">${AWARDS.map((a) => {
       const w = cls.awards[a.key], g = sug[a.key];
